@@ -1,0 +1,2363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>D&D Campaign Manager</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        /* LIGHT MODE - DEFAULT */
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #fafafa;
+            color: #1a1a1a;
+            line-height: 1.6;
+            height: 100vh;
+            overflow: hidden;
+        }
+        
+        .app-container {
+            display: flex;
+            height: 100vh;
+            background: #fafafa;
+        }
+        
+        .sidebar {
+            width: 280px;
+            background: #ffffff;
+            border-right: 1px solid #e5e5e5;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            transition: transform 0.3s ease;
+        }
+        
+        .sidebar-header {
+            padding: 32px 24px 24px;
+            border-bottom: 1px solid #e5e5e5;
+        }
+        
+        .sidebar-header h1 {
+            font-size: 1.5em;
+            font-weight: 600;
+            letter-spacing: -0.5px;
+            color: #1a1a1a;
+        }
+        
+        .sidebar-nav {
+            flex: 1;
+            padding: 16px 0;
+        }
+        
+        .nav-section-title {
+            padding: 8px 24px;
+            font-size: 0.75em;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #999;
+        }
+        
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 24px;
+            color: #666;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.9375em;
+            font-weight: 500;
+            border-left: 3px solid transparent;
+        }
+        
+        .nav-item:hover {
+            background: #f5f5f5;
+            color: #1a1a1a;
+        }
+        
+        .nav-item.active {
+            background: #f5f5f5;
+            color: #1a1a1a;
+            border-left-color: #1a1a1a;
+        }
+        
+        .nav-count {
+            margin-left: auto;
+            background: #f0f0f0;
+            color: #666;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.8125em;
+            font-weight: 600;
+        }
+        
+        .nav-item.active .nav-count {
+            background: #e0e0e0;
+            color: #1a1a1a;
+        }
+        
+        .sidebar-footer {
+            padding: 16px 24px;
+            border-top: 1px solid #e5e5e5;
+        }
+        
+        .theme-toggle {
+            width: 100%;
+            padding: 10px 16px;
+            background: transparent;
+            color: #666;
+            border: 1px solid #e5e5e5;
+            border-radius: 8px;
+            font-size: 0.875em;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .theme-toggle:hover {
+            background: #f5f5f5;
+            color: #1a1a1a;
+        }
+        
+        .add-entry-btn {
+            width: 100%;
+            padding: 12px 20px;
+            background: #1a1a1a;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.9375em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .add-entry-btn:hover {
+            opacity: 0.9;
+        }
+        
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background: #fafafa;
+        }
+        
+        .top-bar {
+            background: #ffffff;
+            border-bottom: 1px solid #e5e5e5;
+            padding: 20px 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .top-bar h2 {
+            font-size: 1.75em;
+            font-weight: 600;
+            letter-spacing: -0.5px;
+            color: #1a1a1a;
+            flex-shrink: 0;
+        }
+        
+        .search-box {
+            padding: 10px 16px;
+            border: 1px solid #e5e5e5;
+            border-radius: 8px;
+            font-size: 0.9375em;
+            min-width: 250px;
+            flex: 1;
+            max-width: 400px;
+            background: #fafafa;
+            color: #1a1a1a;
+            transition: all 0.2s ease;
+        }
+        
+        .search-box:focus {
+            outline: none;
+            border-color: #1a1a1a;
+            background: #fff;
+        }
+        
+        .content-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 32px;
+            background: #fafafa;
+        }
+        
+        .content-section {
+            display: none;
+        }
+        
+        .content-section.active {
+            display: block;
+        }
+        
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+            gap: 24px;
+        }
+        
+        .card {
+            background: #fff;
+            border: 1px solid #e5e5e5;
+            border-radius: 12px;
+            padding: 28px;
+            transition: all 0.3s ease;
+            position: relative;
+            cursor: pointer;
+        }
+        
+        .card:hover {
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
+            transform: translateY(-4px) scale(1.02);
+            border-color: #d0d0d0;
+        }
+        
+        .card h3 {
+            font-size: 1.375em;
+            font-weight: 600;
+            letter-spacing: -0.3px;
+            margin-bottom: 8px;
+            color: #1a1a1a;
+        }
+        
+        .card-header {
+            margin-bottom: 16px;
+        }
+        
+        .card-preview {
+            color: #666;
+            font-size: 0.9em;
+            line-height: 1.6;
+            margin-top: 12px;
+        }
+        
+        .card-actions {
+            display: flex;
+            gap: 4px;
+            pointer-events: all;
+        }
+        
+        .delete-btn {
+            width: 28px;
+            height: 28px;
+            border: 1px solid #e5e5e5;
+            background: #fff;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.875em;
+            transition: all 0.2s ease;
+            color: #ef4444;
+        }
+        
+        .delete-btn:hover {
+            background: #ef4444;
+            color: white;
+            border-color: #ef4444;
+        }
+        
+        .card-meta {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+        
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            background: #f5f5f5;
+            border-radius: 6px;
+            font-size: 0.8125em;
+            font-weight: 500;
+            color: #1a1a1a;
+        }
+        
+        .card-section {
+            margin-top: 16px;
+        }
+        
+        .card-section:first-of-type {
+            margin-top: 20px;
+        }
+        
+        .card-label {
+            font-size: 0.8125em;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        
+        .card-value {
+            color: #333;
+            font-size: 0.9375em;
+            line-height: 1.7;
+        }
+        
+        .tag {
+            display: inline-block;
+            background: #1a1a1a;
+            color: #fff;
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-size: 0.8125em;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+        }
+        
+        .tag.status-active {
+            background: #10b981;
+            color: #ffffff;
+        }
+        
+        .tag.status-completed {
+            background: #6366f1;
+            color: #ffffff;
+        }
+        
+        .tag.status-pending {
+            background: #f59e0b;
+            color: #ffffff;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(8px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: #fff;
+            border-radius: 16px;
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+        
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 32px;
+        }
+        
+        .modal-header h2 {
+            font-size: 1.75em;
+            font-weight: 600;
+            letter-spacing: -0.5px;
+            color: #1a1a1a;
+        }
+        
+        .close-btn {
+            width: 36px;
+            height: 36px;
+            border: 1px solid #e5e5e5;
+            background: #fff;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25em;
+            transition: all 0.2s ease;
+            color: #1a1a1a;
+        }
+        
+        .close-btn:hover {
+            background: #f5f5f5;
+        }
+        
+        .form-group {
+            margin-bottom: 24px;
+        }
+        
+        .form-group label {
+            display: block;
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 0.875em;
+            font-weight: 600;
+        }
+        
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px 16px;
+            background: #fafafa;
+            border: 1px solid #e5e5e5;
+            border-radius: 8px;
+            color: #1a1a1a;
+            font-size: 0.9375em;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            transition: all 0.2s ease;
+        }
+        
+        .form-group textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+        
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #1a1a1a;
+            background: #fff;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 32px;
+        }
+        
+        .btn {
+            flex: 1;
+            padding: 14px 24px;
+            border: 1px solid #e5e5e5;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9375em;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        
+        .btn-primary {
+            background: #1a1a1a;
+            color: #fff;
+            border-color: #1a1a1a;
+        }
+        
+        .btn-primary:hover {
+            opacity: 0.9;
+        }
+        
+        .btn-secondary {
+            background: #fff;
+            color: #666;
+        }
+        
+        .btn-secondary:hover {
+            background: #f5f5f5;
+            color: #1a1a1a;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 80px 20px;
+            grid-column: 1 / -1;
+        }
+        
+        .empty-state h3 {
+            font-size: 1.5em;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+        }
+        
+        .empty-state p {
+            font-size: 0.9375em;
+            color: #666;
+        }
+        
+        .sidebar.mobile-hidden {
+            transform: translateX(-100%);
+        }
+        
+        .menu-toggle {
+            display: none;
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1001;
+            width: 44px;
+            height: 44px;
+            background: #1a1a1a;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.5em;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        .menu-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+        }
+        
+        .menu-overlay.active {
+            display: block;
+        }
+        
+        /* ========== DETAIL MODAL STYLES ========== */
+        .detail-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(12px);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .detail-modal.active {
+            display: flex;
+            opacity: 1;
+        }
+        
+        .detail-content {
+            background: #ffffff;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 640px;
+            max-height: 85vh;
+            overflow-y: auto;
+            box-shadow: 0 25px 80px rgba(0, 0, 0, 0.25), 0 10px 30px rgba(0, 0, 0, 0.15);
+            position: relative;
+            animation: modalSlideIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9) translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+        
+        .detail-content::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        .detail-content::-webkit-scrollbar-track {
+            background: #f5f5f5;
+            border-radius: 0 20px 20px 0;
+        }
+        
+        .detail-content::-webkit-scrollbar-thumb {
+            background: #ccc;
+            border-radius: 4px;
+        }
+        
+        .detail-content::-webkit-scrollbar-thumb:hover {
+            background: #bbb;
+        }
+        
+        .detail-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 40px;
+            height: 40px;
+            border: 1px solid #e5e5e5;
+            background: #ffffff;
+            border-radius: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5em;
+            color: #666;
+            transition: all 0.2s ease;
+            z-index: 10;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+        
+        .detail-close:hover {
+            background: #f5f5f5;
+            color: #1a1a1a;
+            transform: rotate(90deg);
+        }
+        
+        .detail-header {
+            padding: 32px 32px 24px;
+            border-bottom: 1px solid #f0f0f0;
+            background: linear-gradient(180deg, #fafafa 0%, #ffffff 100%);
+            border-radius: 20px 20px 0 0;
+        }
+        
+        .detail-header h2 {
+            font-size: 1.875em;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            color: #1a1a1a;
+            margin-bottom: 4px;
+            padding-right: 48px;
+        }
+        
+        .detail-header .subtitle {
+            font-size: 0.9375em;
+            color: #888;
+            margin-top: 4px;
+        }
+        
+        .detail-header .card-meta {
+            margin-top: 16px;
+            margin-bottom: 0;
+        }
+        
+        .detail-body {
+            padding: 28px 32px;
+        }
+        
+        .detail-section {
+            margin-bottom: 24px;
+        }
+        
+        .detail-section:last-child {
+            margin-bottom: 0;
+        }
+        
+        .detail-label {
+            font-size: 0.75em;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .detail-label::before {
+            content: '';
+            display: inline-block;
+            width: 3px;
+            height: 12px;
+            background: linear-gradient(180deg, #6366f1, #8b5cf6);
+            border-radius: 2px;
+        }
+        
+        .detail-value {
+            color: #333;
+            font-size: 1em;
+            line-height: 1.75;
+            background: #fafafa;
+            padding: 16px 20px;
+            border-radius: 12px;
+            border: 1px solid #f0f0f0;
+        }
+        
+        .detail-value.inline {
+            background: transparent;
+            padding: 0;
+            border: none;
+        }
+        
+        .detail-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        
+        .detail-stat {
+            background: linear-gradient(135deg, #f8f9fa 0%, #f0f0f0 100%);
+            padding: 20px;
+            border-radius: 14px;
+            text-align: center;
+            border: 1px solid #e8e8e8;
+        }
+        
+        .detail-stat-value {
+            font-size: 1.75em;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 4px;
+        }
+        
+        .detail-stat-label {
+            font-size: 0.75em;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+        }
+        
+        .detail-divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #e5e5e5, transparent);
+            margin: 24px 0;
+        }
+        
+        .detail-actions {
+            display: flex;
+            gap: 12px;
+            padding: 24px 32px;
+            border-top: 1px solid #f0f0f0;
+            background: #fafafa;
+            border-radius: 0 0 20px 20px;
+        }
+        
+        .detail-btn {
+            flex: 1;
+            padding: 14px 24px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 0.9375em;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            font-family: inherit;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .detail-btn-edit {
+            background: #1a1a1a;
+            color: #ffffff;
+            border: none;
+        }
+        
+        .detail-btn-edit:hover {
+            background: #333;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+        
+        .detail-btn-delete {
+            background: transparent;
+            color: #ef4444;
+            border: 2px solid #fecaca;
+        }
+        
+        .detail-btn-delete:hover {
+            background: #ef4444;
+            color: #ffffff;
+            border-color: #ef4444;
+            transform: translateY(-2px);
+        }
+        
+        .detail-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.875em;
+            font-weight: 600;
+        }
+        
+        .detail-badge.friendly {
+            background: #dcfce7;
+            color: #166534;
+        }
+        
+        .detail-badge.neutral {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        
+        .detail-badge.hostile {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        
+        .detail-badge.unknown {
+            background: #f3f4f6;
+            color: #4b5563;
+        }
+        
+        /* ========== DARK MODE ========== */
+        body.dark-mode {
+            background: #0a0a0a;
+            color: #ffffff;
+        }
+        
+        body.dark-mode .app-container {
+            background: #0a0a0a;
+        }
+        
+        body.dark-mode .sidebar {
+            background: #1a1a1a;
+            border-right-color: #2a2a2a;
+        }
+        
+        body.dark-mode .sidebar-header {
+            border-bottom-color: #2a2a2a;
+        }
+        
+        body.dark-mode .sidebar-header h1 {
+            color: #ffffff;
+        }
+        
+        body.dark-mode .nav-section-title {
+            color: #666;
+        }
+        
+        body.dark-mode .nav-item {
+            color: #aaa;
+        }
+        
+        body.dark-mode .nav-item:hover {
+            background: #252525;
+            color: #ffffff;
+        }
+        
+        body.dark-mode .nav-item.active {
+            background: #252525;
+            color: #ffffff;
+            border-left-color: #ffffff;
+        }
+        
+        body.dark-mode .nav-count {
+            background: #252525;
+            color: #aaa;
+        }
+        
+        body.dark-mode .nav-item.active .nav-count {
+            background: #0a0a0a;
+            color: #ffffff;
+        }
+        
+        body.dark-mode .sidebar-footer {
+            border-top-color: #2a2a2a;
+        }
+        
+        body.dark-mode .theme-toggle {
+            color: #aaa;
+            border-color: #2a2a2a;
+        }
+        
+        body.dark-mode .theme-toggle:hover {
+            background: #252525;
+            color: #ffffff;
+        }
+        
+        body.dark-mode .add-entry-btn {
+            background: #ffffff;
+            color: #1a1a1a;
+        }
+        
+        body.dark-mode .main-content {
+            background: #0a0a0a;
+        }
+        
+        body.dark-mode .top-bar {
+            background: #1a1a1a;
+            border-bottom-color: #2a2a2a;
+        }
+        
+        body.dark-mode .top-bar h2 {
+            color: #ffffff;
+        }
+        
+        body.dark-mode .search-box {
+            background: #0f0f0f;
+            border-color: #2a2a2a;
+            color: #ffffff;
+        }
+        
+        body.dark-mode .search-box:focus {
+            border-color: #ffffff;
+            background: #1a1a1a;
+        }
+        
+        body.dark-mode .content-area {
+            background: #0a0a0a;
+        }
+        
+        body.dark-mode .card {
+            background: #1a1a1a;
+            border-color: #2a2a2a;
+        }
+        
+        body.dark-mode .card:hover {
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+        }
+        
+        body.dark-mode .card h3 {
+            color: #ffffff;
+        }
+        
+        body.dark-mode .expand-indicator {
+            color: #666;
+        }
+        
+        body.dark-mode .meta-item {
+            background: #252525;
+            color: #ffffff;
+        }
+        
+        body.dark-mode .card-label {
+            color: #aaa;
+        }
+        
+        body.dark-mode .card-value {
+            color: #e0e0e0;
+        }
+        
+        body.dark-mode .tag {
+            background: #ffffff;
+            color: #1a1a1a;
+        }
+        
+        body.dark-mode .card-preview {
+            color: #999;
+        }
+        
+        body.dark-mode .empty-state h3 {
+            color: #ffffff;
+        }
+        
+        body.dark-mode .empty-state p {
+            color: #aaa;
+        }
+        
+        body.dark-mode .modal {
+            background: rgba(0, 0, 0, 0.8);
+        }
+        
+        body.dark-mode .modal-content {
+            background: #1a1a1a;
+        }
+        
+        body.dark-mode .modal-header h2 {
+            color: #ffffff;
+        }
+        
+        body.dark-mode .close-btn {
+            background: #1a1a1a;
+            border-color: #2a2a2a;
+            color: #ffffff;
+        }
+        
+        body.dark-mode .close-btn:hover {
+            background: #252525;
+        }
+        
+        body.dark-mode .form-group label {
+            color: #ffffff;
+        }
+        
+        body.dark-mode .form-group input,
+        body.dark-mode .form-group textarea,
+        body.dark-mode .form-group select {
+            background: #0f0f0f;
+            border-color: #2a2a2a;
+            color: #ffffff;
+        }
+        
+        body.dark-mode .form-group input:focus,
+        body.dark-mode .form-group textarea:focus,
+        body.dark-mode .form-group select:focus {
+            border-color: #ffffff;
+            background: #1a1a1a;
+        }
+        
+        body.dark-mode .btn-primary {
+            background: #ffffff;
+            color: #1a1a1a;
+            border-color: #ffffff;
+        }
+        
+        body.dark-mode .btn-secondary {
+            background: transparent;
+            color: #aaa;
+            border-color: #2a2a2a;
+        }
+        
+        body.dark-mode .btn-secondary:hover {
+            background: #252525;
+            color: #ffffff;
+        }
+        
+        body.dark-mode .menu-toggle {
+            background: #ffffff;
+            color: #1a1a1a;
+        }
+        
+        /* Dark mode detail modal */
+        body.dark-mode .detail-modal {
+            background: rgba(0, 0, 0, 0.85);
+        }
+        
+        body.dark-mode .detail-content {
+            background: #1a1a1a;
+            box-shadow: 0 25px 80px rgba(0, 0, 0, 0.6);
+        }
+        
+        body.dark-mode .detail-content::-webkit-scrollbar-track {
+            background: #252525;
+        }
+        
+        body.dark-mode .detail-content::-webkit-scrollbar-thumb {
+            background: #444;
+        }
+        
+        body.dark-mode .detail-content::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+        
+        body.dark-mode .detail-header {
+            background: linear-gradient(180deg, #222 0%, #1a1a1a 100%);
+            border-bottom-color: #2a2a2a;
+        }
+        
+        body.dark-mode .detail-header h2 {
+            color: #ffffff;
+        }
+        
+        body.dark-mode .detail-header .subtitle {
+            color: #888;
+        }
+        
+        body.dark-mode .detail-close {
+            background: #252525;
+            border-color: #333;
+            color: #aaa;
+        }
+        
+        body.dark-mode .detail-close:hover {
+            background: #333;
+            color: #fff;
+        }
+        
+        body.dark-mode .detail-label {
+            color: #888;
+        }
+        
+        body.dark-mode .detail-value {
+            color: #e0e0e0;
+            background: #0f0f0f;
+            border-color: #2a2a2a;
+        }
+        
+        body.dark-mode .detail-stat {
+            background: linear-gradient(135deg, #252525 0%, #1f1f1f 100%);
+            border-color: #333;
+        }
+        
+        body.dark-mode .detail-stat-value {
+            color: #ffffff;
+        }
+        
+        body.dark-mode .detail-stat-label {
+            color: #888;
+        }
+        
+        body.dark-mode .detail-divider {
+            background: linear-gradient(90deg, transparent, #333, transparent);
+        }
+        
+        body.dark-mode .detail-actions {
+            background: #0f0f0f;
+            border-top-color: #2a2a2a;
+        }
+        
+        body.dark-mode .detail-btn-edit {
+            background: #ffffff;
+            color: #1a1a1a;
+        }
+        
+        body.dark-mode .detail-btn-edit:hover {
+            background: #e0e0e0;
+        }
+        
+        body.dark-mode .detail-btn-delete {
+            color: #f87171;
+            border-color: #7f1d1d;
+        }
+        
+        body.dark-mode .detail-btn-delete:hover {
+            background: #ef4444;
+            color: #fff;
+            border-color: #ef4444;
+        }
+        
+        body.dark-mode .detail-badge.friendly {
+            background: #14532d;
+            color: #86efac;
+        }
+        
+        body.dark-mode .detail-badge.neutral {
+            background: #78350f;
+            color: #fcd34d;
+        }
+        
+        body.dark-mode .detail-badge.hostile {
+            background: #7f1d1d;
+            color: #fca5a5;
+        }
+        
+        body.dark-mode .detail-badge.unknown {
+            background: #374151;
+            color: #d1d5db;
+        }
+        
+        @media (max-width: 968px) {
+            .menu-toggle {
+                display: flex;
+            }
+            
+            .sidebar {
+                position: fixed;
+                top: 0;
+                left: 0;
+                height: 100vh;
+                z-index: 1000;
+                box-shadow: 4px 0 12px rgba(0, 0, 0, 0.1);
+            }
+            
+            body.dark-mode .sidebar {
+                box-shadow: 4px 0 12px rgba(0, 0, 0, 0.5);
+            }
+            
+            .main-content {
+                width: 100%;
+            }
+            
+            .top-bar {
+                padding-left: 80px;
+            }
+            
+            .top-bar h2 {
+                font-size: 1.5em;
+            }
+            
+            .search-box {
+                min-width: 200px;
+            }
+            
+            .card-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .content-area {
+                padding: 20px;
+            }
+            
+            .modal-content {
+                padding: 24px;
+            }
+            
+            .detail-content {
+                max-height: 90vh;
+                border-radius: 16px;
+            }
+            
+            .detail-header {
+                padding: 24px 24px 20px;
+                border-radius: 16px 16px 0 0;
+            }
+            
+            .detail-body {
+                padding: 20px 24px;
+            }
+            
+            .detail-actions {
+                padding: 20px 24px;
+                border-radius: 0 0 16px 16px;
+            }
+        }
+        
+        @media (max-width: 640px) {
+            .sidebar-header h1 {
+                font-size: 1.25em;
+            }
+            
+            .top-bar {
+                flex-direction: column;
+                gap: 12px;
+                align-items: stretch;
+                padding-left: 20px;
+            }
+            
+            .top-bar h2 {
+                font-size: 1.5em;
+            }
+            
+            .search-box {
+                max-width: 100%;
+            }
+            
+            .card {
+                padding: 20px;
+            }
+            
+            .detail-modal {
+                padding: 12px;
+            }
+            
+            .detail-content {
+                max-height: 95vh;
+            }
+            
+            .detail-header h2 {
+                font-size: 1.5em;
+            }
+            
+            .detail-close {
+                top: 16px;
+                right: 16px;
+                width: 36px;
+                height: 36px;
+            }
+            
+            .detail-stats {
+                grid-template-columns: 1fr 1fr;
+            }
+            
+            .detail-actions {
+                flex-direction: column;
+            }
+            
+            .detail-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="detail-modal" id="detailModal">
+        <div class="detail-content">
+            <button class="detail-close" onclick="closeDetailModal()">×</button>
+            <div id="detailContent"></div>
+        </div>
+    </div>
+    
+    <div class="app-container">
+        <button class="menu-toggle" id="menuToggle">☰</button>
+        <div class="menu-overlay" id="menuOverlay"></div>
+        
+        <div class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h1>Campaign Manager</h1>
+            </div>
+            
+            <div class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">Database</div>
+                    <div class="nav-item active" data-tab="characters">
+                        <span>Characters</span>
+                        <span class="nav-count" id="charactersCount">0</span>
+                    </div>
+                    <div class="nav-item" data-tab="locations">
+                        <span>Locations</span>
+                        <span class="nav-count" id="locationsCount">0</span>
+                    </div>
+                    <div class="nav-item" data-tab="quests">
+                        <span>Quests</span>
+                        <span class="nav-count" id="questsCount">0</span>
+                    </div>
+                    <div class="nav-item" data-tab="sessions">
+                        <span>Sessions</span>
+                        <span class="nav-count" id="sessionsCount">0</span>
+                    </div>
+                    <div class="nav-item" data-tab="npcs">
+                        <span>NPCs</span>
+                        <span class="nav-count" id="npcsCount">0</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="sidebar-footer">
+                <button class="theme-toggle" id="themeToggle">
+                    <span id="themeIcon">🌙</span>
+                    <span id="themeText">Dark Mode</span>
+                </button>
+                <button class="add-entry-btn" id="addButton">
+                    <span>+</span>
+                    <span>Add New Entry</span>
+                </button>
+            </div>
+        </div>
+        
+        <div class="main-content">
+            <div class="top-bar">
+                <h2 id="pageTitle">Characters</h2>
+                <input type="text" class="search-box" placeholder="Search..." id="searchBox">
+            </div>
+            
+            <div class="content-area">
+                <div class="content-section active" id="characters">
+                    <div class="card-grid" id="charactersGrid">
+                        <div class="empty-state">
+                            <h3>No Characters</h3>
+                            <p>Add your first character to get started</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="content-section" id="locations">
+                    <div class="card-grid" id="locationsGrid">
+                        <div class="empty-state">
+                            <h3>No Locations</h3>
+                            <p>Add your first location to get started</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="content-section" id="quests">
+                    <div class="card-grid" id="questsGrid">
+                        <div class="empty-state">
+                            <h3>No Quests</h3>
+                            <p>Add your first quest to get started</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="content-section" id="sessions">
+                    <div class="card-grid" id="sessionsGrid">
+                        <div class="empty-state">
+                            <h3>No Sessions</h3>
+                            <p>Record your first session to get started</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="content-section" id="npcs">
+                    <div class="card-grid" id="npcsGrid">
+                        <div class="empty-state">
+                            <h3>No NPCs</h3>
+                            <p>Add your first NPC to get started</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="modal" id="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Add Entry</h2>
+                <button class="close-btn" onclick="closeModal()">×</button>
+            </div>
+            <div id="modalForm"></div>
+        </div>
+    </div>
+
+    <script>
+        let currentTab = 'characters';
+        
+        // Default campaign data - Gorovash Highlands Campaign
+        const defaultCampaignData = {
+            characters: [
+                {
+                    name: "Ginger Bubble-butt Graypride (Kura)",
+                    class: "Cleric (Gravity Domain)",
+                    level: "",
+                    race: "Mountain Dwarf",
+                    background: "Devoted to Nexus, God of Space, Time, and Gravity. Noble family - daughter of Lieutenant Governor Lasva Graypride and Military Commander Drezzik Graypride.\n\nPersonality: \"No one could doubt by looking at my regal bearing that I am a cut above the unwashed masses.\"\n\nIdeal: \"Respect is due to me because of my position, but all people regardless of station deserve to be treated with dignity.\"\n\nBond: In love with the heir of a family that my family despises (Thalia Emberforge).\n\nFlaw: Has an insatiable desire for decadent pleasures."
+                }
+            ],
+            locations: [
+                {
+                    name: "Varmunthal",
+                    type: "City",
+                    description: "The Open-Heart Mountain City of the Gorovash Highlands. Population ~40,000 (mostly dwarves, with goliaths and rock gnomes). A large dwarven city carved inside a massive mountain, but unlike typical dwarven cities, it is light-filled and open. A colossal circular opening at the top called the Skywell pours in sunlight, moonlight, and drifting snow. The interior is shaped into stacked circular terraces, each forming a district. Giant stone gravity-lifts and hanging bridges connect the districts, powered by ancient runes of Nexus.",
+                    npcs: "Lasva Graypride (Lieutenant Governor), Drezzik Graypride (Military Commander)"
+                },
+                {
+                    name: "Dul' Machia",
+                    type: "City",
+                    description: "The capital city of the Gorovash Highlands province. This is where the Governor resides and oversees the entire province. The seat of ultimate political power in the region.",
+                    npcs: "The Governor"
+                },
+                {
+                    name: "Sapphire District",
+                    type: "District",
+                    description: "The Noble Quarter & Government district of Varmunthal. Located near the top terraces, closest to the Skywell's light. The cleanest, grandest area of the city, filled with estates, gardens, meeting halls, and administrative buildings. City politics, noble houses, and major decisions all happen here. Polished stone, banners, guards, and rich homes define the atmosphere.",
+                    npcs: "House Graypride, House Emberforge, House Stonevein, High Graveseer Morgran Axisthane"
+                },
+                {
+                    name: "Emerald District",
+                    type: "District",
+                    description: "The Markets, Trade & Craft district of Varmunthal. The busiest and most profitable district where merchants, crafters, smiths, and traders operate. The central Skyfall Market is located here. CONTROLLED BY HOUSE EMBERFORGE - they set prices, issue trade permits, oversee merchant guild licensing, control supply chains, manage tariffs, and influence most economic activity. Loud and lively atmosphere with markets, blacksmiths, and gnome workshops.",
+                    npcs: "Durnik Ironbrow (Master Smith), Professor Pivvle Quickmeasure (Gnome Inventor), Guildmaster Belraen Cointhane"
+                },
+                {
+                    name: "Amber District",
+                    type: "District",
+                    description: "The Middle-Class & Entertainment district of Varmunthal. A comfortable middle layer filled with taverns, theaters, homes, and gathering spaces. This is where most skilled workers, scholars, lower clergy, and artisans live. Warm lanterns, tavern music, public squares, and community life define the atmosphere. Neutral ground between noble and poor areas - safer for private meetings.",
+                    npcs: "Jorla Amberbraid (Tavern Keeper), Maelis Dorn (Playwright)"
+                },
+                {
+                    name: "Opal District",
+                    type: "District",
+                    description: "The Lower-Class Quarter of Varmunthal. The lowest terrace inside the mountain. Shadowed, crowded, and chaotic, this district holds cheap housing, laborers, brothels, and busy bathhouses. Rougher streets, loud nights, rumors, and hidden dealings. Lanterns in colored glass give the streets an eerie opalescent glow.",
+                    npcs: "Madam Rilka Soft-Voice, Gremli Sprock, Brunn the Broken"
+                },
+                {
+                    name: "Ruby District",
+                    type: "District",
+                    description: "The Military Terrace of Varmunthal. The stronghold of Varmunthal's soldiers. Barracks, training yards, armories, and siege workshops sit on this level. The city's main garrison is located here, and drills echo through the stone each morning. Disciplined, stern, full of marching troops and clanging metal. Commanded by Drezzik Graypride.",
+                    npcs: "Drezzik Graypride, Commander Thorek Steelmarch, Sergeant Brynja Frosthelm"
+                },
+                {
+                    name: "Graypride Estate",
+                    type: "Estate",
+                    description: "The family home of House Graypride in the Sapphire District. Militaristic, elegant, disciplined architecture. Contains private chambers, war trophies, training yards, a private chapel, and hidden secrets.",
+                    npcs: "Lasva Graypride, Drezzik Graypride, Ginger Graypride"
+                },
+                {
+                    name: "Emberforge Manor",
+                    type: "Manor",
+                    description: "The family home of House Emberforge in the Sapphire District. Wealthy, colorful, warm lighting with red and gold decor. Workshops built into the estate walls. More parties, more music, more wealth on display.",
+                    npcs: "Lord Varun Emberforge, Thalia Emberforge"
+                },
+                {
+                    name: "Axis Sanctum",
+                    type: "Temple",
+                    description: "The Grand Temple of Nexus in the Sapphire District. A huge circular chamber with concentric floating stone rings. Gravity runes pull water upwards in streams, creating reversing waterfalls. The High Graveseer leads rituals that manipulate gravity slightly, showing Nexus' power. Sacred site for clerics of the Gravity Domain.",
+                    npcs: "High Graveseer Morgran Axisthane"
+                },
+                {
+                    name: "Sapphire Hall",
+                    type: "Castle",
+                    description: "The Administrative Citadel in the Sapphire District. Seat of Lieutenant Governor Lasva Graypride. Contains council chambers, courtrooms, archives, and war rooms. Where the city is officially governed.",
+                    npcs: "Lasva Graypride"
+                },
+                {
+                    name: "Skyfall Market",
+                    type: "Market",
+                    description: "The largest open marketplace inside the mountain, located in the Emerald District. Stalls, forges, spice merchants, gem dealers, and traders from across the Highlands. Controlled by House Emberforge.",
+                    npcs: "Various merchants"
+                },
+                {
+                    name: "The Gilded Anvil",
+                    type: "Smithy",
+                    description: "High-end armor and weapons shop in the Emerald District. Emberforge's pride shop - sells ceremonial armor for nobles and functional pieces for officers. Close ties to House Emberforge.",
+                    npcs: "Durnik Ironbrow (Master Smith)"
+                },
+                {
+                    name: "Whistling Gearworks",
+                    type: "Workshop",
+                    description: "Gnomish workshop in the Emerald District. Specializes in weird gadgets: grappling harnesses, clockwork birds, experimental grav-belts (unstable!). Run by an eccentric gnome inventor.",
+                    npcs: "Professor Pivvle Quickmeasure"
+                },
+                {
+                    name: "The Amber Stein",
+                    type: "Tavern",
+                    description: "Welcoming tavern in the Amber District with live musicians, decent rooms, and hearty food. Has a strict 'no politics at the bar' rule that everyone breaks. A secret meeting place for those who need neutral ground. Good location for private conversations.",
+                    npcs: "Jorla Amberbraid (Owner)"
+                },
+                {
+                    name: "Highwinds Theatre",
+                    type: "Theatre",
+                    description: "Theater in the Amber District featuring plays, concerts, and storytelling. Sometimes hosts subtle political satire that mocks nobles behind a thin veil of fiction. A place for gossip and cultural events.",
+                    npcs: "Maelis Dorn (Playwright)"
+                },
+                {
+                    name: "Shrine of the Gentle Pull",
+                    type: "Shrine",
+                    description: "A small shrine to Nexus in the Amber District, tended by lower-ranking clergy. Many simple folk are more comfortable coming here than to the grand Axis Sanctum temple. A humble place of worship.",
+                    npcs: "Acolyte Riven Stonecall"
+                },
+                {
+                    name: "The Blushing Pickaxe",
+                    type: "Brothel",
+                    description: "Brothel and tavern in the Opal District. Run by a retired adventurer who knows everyone's secrets and has hidden blackmail material on half the city. A perfect place for indulging decadent tastes or gathering information.",
+                    npcs: "Madam Rilka Soft-Voice"
+                },
+                {
+                    name: "The Copper Pawn",
+                    type: "Shop",
+                    description: "Pawnshop in the Opal District run by a rock gnome who 'definitely doesn't fence stolen goods.' Good place to sell unusual loot or pick up rumors about debt, crime, and missing people.",
+                    npcs: "Gremli Sprock"
+                },
+                {
+                    name: "Glowstone Baths",
+                    type: "Bathhouse",
+                    description: "Public bathhouse in the Opal District heated by geothermal vents. Has separate 'common' and 'private' sections. Private rooms are used for deals, illicit meetings, and pleasure.",
+                    npcs: ""
+                },
+                {
+                    name: "Red Bastion",
+                    type: "Fortress",
+                    description: "Fortress headquarters of the city's garrison and strategic center for Gorovash forces in the Ruby District. Drezzik Graypride's primary workplace. The heart of military operations in Varmunthal.",
+                    npcs: "Drezzik Graypride, Commander Thorek Steelmarch"
+                },
+                {
+                    name: "War College of Gorovash",
+                    type: "Barracks",
+                    description: "Military academy in the Ruby District that trains officers, tacticians, battle-clerics, and war mages. Students may study tactics or divine battle here.",
+                    npcs: "Chaplain Elira Stoneheart"
+                }
+            ],
+            quests: [],
+            sessions: [],
+            npcs: [
+                {
+                    name: "Lasva Graypride",
+                    role: "Lieutenant Governor of Varmunthal",
+                    location: "Sapphire Hall / Graypride Estate",
+                    attitude: "Neutral",
+                    notes: "Ginger's mother. Stern, composed, and politically sharp. Values order, tradition, and the dignity of the city. Publicly distant with her daughter, but fiercely protective behind closed doors. Plays the long political game. Head of House Graypride's political power."
+                },
+                {
+                    name: "Drezzik Graypride",
+                    role: "Head of the Gorovash Military",
+                    location: "Red Bastion / Graypride Estate",
+                    attitude: "Neutral",
+                    notes: "Ginger's father. War hero, respected and feared throughout the Highlands. Oversees not just the Ruby District, but much of the military structure across the province. Proud of his daughter, but measures worth in discipline and sacrifice. Brutal honesty, no patience for weakness or moral compromise."
+                },
+                {
+                    name: "Thalia Emberforge",
+                    role: "Heir of House Emberforge",
+                    location: "Emberforge Manor",
+                    attitude: "Friendly",
+                    notes: "Ginger's forbidden love. Proud but genuinely believes the city should modernize and loosen rigid military control. Torn between love and duty to her family. Secret meetings with Ginger often happen in private booths at The Amber Stein or balcony boxes in Highwinds Theatre. Her family controls the entire Emerald District economy."
+                },
+                {
+                    name: "Lord Varun Emberforge",
+                    role: "Patriarch of House Emberforge",
+                    location: "Emberforge Manor",
+                    attitude: "Hostile",
+                    notes: "Head of House Emberforge. Ambitious and sees the Graypride family as both a threat and an opportunity. Controls the Emerald District - all merchant permits, supply chains, tariffs, and market guild leadership. Rival to House Graypride in every way. Believes Graypride hoards power and uses the military to keep other houses in line."
+                },
+                {
+                    name: "Lady Hestia Stonevein",
+                    role: "Head of House Stonevein",
+                    location: "Stonevein Terrace (Sapphire District)",
+                    attitude: "Neutral",
+                    notes: "Calm mediator between the major houses. Controls mining operations and gemstone exports. Often serves as a balancer in political disputes. Secretly tired of being 'the neutral one.' House crest: A white vein running down a dark stone triangle."
+                },
+                {
+                    name: "High Graveseer Morgran Axisthane",
+                    role: "High Priest of Nexus",
+                    location: "Axis Sanctum",
+                    attitude: "Neutral",
+                    notes: "Conservative religious leader of the Nexus temple. Leads rituals that manipulate gravity. Approves of Ginger's piety but disapproves of her indulgences and forbidden romance. Holds significant influence over the city's spiritual life."
+                },
+                {
+                    name: "Madam Rilka Soft-Voice",
+                    role: "Brothel Keeper & Information Broker",
+                    location: "The Blushing Pickaxe (Opal District)",
+                    attitude: "Neutral",
+                    notes: "Retired dwarf adventurer who now runs the most notorious establishment in the Opal District. Knows everyone's secrets and has hidden blackmail on half the city. A valuable source of information for those willing to pay or trade favors."
+                },
+                {
+                    name: "Gremli Sprock",
+                    role: "Pawnbroker",
+                    location: "The Copper Pawn (Opal District)",
+                    attitude: "Neutral",
+                    notes: "Rock gnome who runs a pawnshop and 'definitely doesn't fence stolen goods.' Nervous but greedy. Good place for rumors about debt, crime, and missing people. Useful contact in the lower city."
+                },
+                {
+                    name: "Brunn the Broken",
+                    role: "Ex-Soldier",
+                    location: "Opal District",
+                    attitude: "Neutral",
+                    notes: "One-armed goliath ex-soldier who drinks away his past. Knows too much about Drezzik's military campaigns. Could be a source of dangerous information about the Graypride family's military history."
+                },
+                {
+                    name: "Durnik Ironbrow",
+                    role: "Master Smith",
+                    location: "The Gilded Anvil (Emerald District)",
+                    attitude: "Neutral",
+                    notes: "High-end armorsmith with close ties to House Emberforge. Sells ceremonial armor for nobles and functional pieces for officers. Loyal to Emberforge's coin more than their politics."
+                },
+                {
+                    name: "Professor Pivvle Quickmeasure",
+                    role: "Gnome Inventor",
+                    location: "Whistling Gearworks (Emerald District)",
+                    attitude: "Friendly",
+                    notes: "Hyperactive gnome who specializes in experimental gadgets. Creates grappling harnesses, clockwork birds, and unstable gravity-belts. Potential quest-giver for problems involving his malfunctioning inventions."
+                },
+                {
+                    name: "Jorla Amberbraid",
+                    role: "Tavern Keeper",
+                    location: "The Amber Stein (Amber District)",
+                    attitude: "Friendly",
+                    notes: "Runs the most welcoming tavern in the middle district. Has a strict 'no politics at the bar' rule that everyone breaks. Knows everyone's business but is genuinely kind. Friendly to Ginger specifically."
+                },
+                {
+                    name: "Maelis Dorn",
+                    role: "Playwright & Gossip",
+                    location: "Highwinds Theatre (Amber District)",
+                    attitude: "Neutral",
+                    notes: "Creates plays and political satire for the theatre. May write a 'thinly veiled' play about forbidden romances among noble houses. Dangerous because she deals in secrets disguised as fiction."
+                },
+                {
+                    name: "Commander Thorek Steelmarch",
+                    role: "Military Second-in-Command",
+                    location: "Red Bastion (Ruby District)",
+                    attitude: "Neutral",
+                    notes: "Drezzik's second-in-command. Completely loyal to Drezzik but suspicious of Ginger. Watches for any sign of weakness or betrayal in the Graypride family."
+                },
+                {
+                    name: "Sergeant Brynja Frosthelm",
+                    role: "Drill Sergeant",
+                    location: "Ruby District",
+                    attitude: "Neutral",
+                    notes: "Terrifying but fair drill sergeant. Secretly admires Ginger's backbone. Trains all new recruits with an iron will."
+                },
+                {
+                    name: "Acolyte Riven Stonecall",
+                    role: "Junior Cleric of Nexus",
+                    location: "Shrine of the Gentle Pull (Amber District)",
+                    attitude: "Friendly",
+                    notes: "Young cleric of Nexus who quietly idolizes Ginger's devotion and noble courage. Tends the small shrine in the Amber District where common folk worship."
+                }
+            ]
+        };
+        
+        // Load data from localStorage, or use default campaign data if empty
+        let storedData = JSON.parse(localStorage.getItem('campaignData'));
+        
+        // If no stored data exists, use the default campaign data
+        if (!storedData || (storedData.characters.length === 0 && storedData.locations.length === 0 && storedData.npcs.length === 0)) {
+            storedData = defaultCampaignData;
+            localStorage.setItem('campaignData', JSON.stringify(storedData));
+        }
+        
+        const data = storedData;
+
+        const tabTitles = {
+            characters: 'Characters',
+            locations: 'Locations',
+            quests: 'Quests',
+            sessions: 'Sessions',
+            npcs: 'NPCs'
+        };
+
+        const typeIcons = {
+            City: '🏛️',
+            Town: '🏘️',
+            Village: '🏡',
+            District: '🗺️',
+            Dungeon: '⚔️',
+            Forest: '🌲',
+            Castle: '🏰',
+            Cave: '🕳️',
+            Temple: '⛪',
+            Shrine: '🕯️',
+            Tavern: '🍺',
+            Inn: '🛏️',
+            Shop: '🛒',
+            Market: '🏪',
+            Smithy: '⚒️',
+            Workshop: '🔧',
+            Theatre: '🎭',
+            Bathhouse: '♨️',
+            Brothel: '🌹',
+            Barracks: '⚔️',
+            Fortress: '🏯',
+            Manor: '🏠',
+            Estate: '🏡',
+            Other: '📍'
+        };
+
+        const attitudeIcons = {
+            Friendly: '💚',
+            Neutral: '💛',
+            Hostile: '❤️',
+            Unknown: '❓'
+        };
+
+        function saveData() {
+            localStorage.setItem('campaignData', JSON.stringify(data));
+        }
+
+        function loadTheme() {
+            const isDark = localStorage.getItem('darkMode') === 'true';
+            if (isDark) {
+                document.body.classList.add('dark-mode');
+                document.getElementById('themeIcon').textContent = '☀️';
+                document.getElementById('themeText').textContent = 'Light Mode';
+            }
+        }
+
+        function saveTheme(isDark) {
+            localStorage.setItem('darkMode', isDark);
+        }
+
+        document.querySelectorAll('.nav-item').forEach(nav => {
+            nav.addEventListener('click', () => {
+                document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+                document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
+                
+                nav.classList.add('active');
+                currentTab = nav.dataset.tab;
+                document.getElementById(currentTab).classList.add('active');
+                document.getElementById('pageTitle').textContent = tabTitles[currentTab];
+                renderGrid();
+                
+                if (window.innerWidth <= 968) {
+                    sidebar.classList.add('mobile-hidden');
+                    menuOverlay.classList.remove('active');
+                    menuToggle.textContent = '☰';
+                }
+            });
+        });
+
+        document.getElementById('addButton').addEventListener('click', () => openModal());
+
+        document.getElementById('themeToggle').addEventListener('click', () => {
+            document.body.classList.toggle('dark-mode');
+            const isDark = document.body.classList.contains('dark-mode');
+            document.getElementById('themeIcon').textContent = isDark ? '☀️' : '🌙';
+            document.getElementById('themeText').textContent = isDark ? 'Light Mode' : 'Dark Mode';
+            saveTheme(isDark);
+        });
+
+        const menuToggle = document.getElementById('menuToggle');
+        const menuOverlay = document.getElementById('menuOverlay');
+        const sidebar = document.getElementById('sidebar');
+        
+        menuToggle.addEventListener('click', () => {
+            sidebar.classList.toggle('mobile-hidden');
+            menuOverlay.classList.toggle('active');
+            menuToggle.textContent = sidebar.classList.contains('mobile-hidden') ? '☰' : '✕';
+        });
+        
+        menuOverlay.addEventListener('click', () => {
+            sidebar.classList.add('mobile-hidden');
+            menuOverlay.classList.remove('active');
+            menuToggle.textContent = '☰';
+        });
+        
+        if (window.innerWidth <= 968) {
+            sidebar.classList.add('mobile-hidden');
+        }
+
+        function updateCounts() {
+            Object.keys(data).forEach(key => {
+                const countEl = document.getElementById(key + 'Count');
+                if (countEl) {
+                    countEl.textContent = data[key].length;
+                }
+            });
+        }
+        
+        function formatDate(dateStr) {
+            if (!dateStr) return '';
+            const date = new Date(dateStr);
+            return date.toLocaleDateString('en-US', { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            });
+        }
+        
+        function openDetailModal(index) {
+            const item = data[currentTab][index];
+            const detailModal = document.getElementById('detailModal');
+            const detailContent = document.getElementById('detailContent');
+            
+            if (!detailModal || !detailContent) {
+                console.error('Modal elements not found!');
+                return;
+            }
+            
+            let content = '';
+            
+            if (currentTab === 'characters') {
+                content = `
+                    <div class="detail-header">
+                        <h2>${item.name || 'Unnamed Character'}</h2>
+                        ${item.race ? `<div class="subtitle">${item.race}</div>` : ''}
+                        ${item.class || item.level ? `
+                            <div class="card-meta">
+                                ${item.class ? `<div class="meta-item">⚔️ ${item.class}</div>` : ''}
+                                ${item.level ? `<div class="meta-item">📊 Level ${item.level}</div>` : ''}
+                            </div>
+                        ` : ''}
+                    </div>
+                    <div class="detail-body">
+                        ${item.level ? `
+                            <div class="detail-stats">
+                                <div class="detail-stat">
+                                    <div class="detail-stat-value">${item.level}</div>
+                                    <div class="detail-stat-label">Level</div>
+                                </div>
+                                <div class="detail-stat">
+                                    <div class="detail-stat-value">${item.class || '—'}</div>
+                                    <div class="detail-stat-label">Class</div>
+                                </div>
+                            </div>
+                        ` : ''}
+                        ${item.background ? `
+                            <div class="detail-section">
+                                <div class="detail-label">Background & Backstory</div>
+                                <div class="detail-value">${item.background.replace(/\n/g, '<br>')}</div>
+                            </div>
+                        ` : ''}
+                        ${!item.background && !item.level ? `
+                            <div class="detail-section">
+                                <div class="detail-value" style="text-align: center; color: #888;">
+                                    No additional details available. Click "Edit" to add more information.
+                                </div>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            } else if (currentTab === 'locations') {
+                const icon = typeIcons[item.type] || '📍';
+                content = `
+                    <div class="detail-header">
+                        <h2>${icon} ${item.name || 'Unnamed Location'}</h2>
+                        ${item.type ? `<span class="tag" style="margin-top: 12px;">${item.type}</span>` : ''}
+                    </div>
+                    <div class="detail-body">
+                        ${item.description ? `
+                            <div class="detail-section">
+                                <div class="detail-label">Description</div>
+                                <div class="detail-value">${item.description.replace(/\n/g, '<br>')}</div>
+                            </div>
+                        ` : ''}
+                        ${item.npcs ? `
+                            <div class="detail-section">
+                                <div class="detail-label">Notable NPCs</div>
+                                <div class="detail-value">${item.npcs}</div>
+                            </div>
+                        ` : ''}
+                        ${!item.description && !item.npcs ? `
+                            <div class="detail-section">
+                                <div class="detail-value" style="text-align: center; color: #888;">
+                                    No additional details available. Click "Edit" to add more information.
+                                </div>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            } else if (currentTab === 'quests') {
+                const statusClass = item.status === 'Completed' ? 'status-completed' : 
+                                  item.status === 'In Progress' ? 'status-active' : 'status-pending';
+                const statusIcon = item.status === 'Completed' ? '✅' : 
+                                  item.status === 'In Progress' ? '🔄' : 
+                                  item.status === 'Failed' ? '❌' : '⏳';
+                content = `
+                    <div class="detail-header">
+                        <h2>${item.name || 'Unnamed Quest'}</h2>
+                        ${item.status ? `<span class="tag ${statusClass}" style="margin-top: 12px;">${statusIcon} ${item.status}</span>` : ''}
+                    </div>
+                    <div class="detail-body">
+                        ${item.giver ? `
+                            <div class="detail-section">
+                                <div class="detail-label">Quest Giver</div>
+                                <div class="detail-value">${item.giver}</div>
+                            </div>
+                        ` : ''}
+                        ${item.description ? `
+                            <div class="detail-section">
+                                <div class="detail-label">Objectives & Details</div>
+                                <div class="detail-value">${item.description.replace(/\n/g, '<br>')}</div>
+                            </div>
+                        ` : ''}
+                        ${item.reward ? `
+                            <div class="detail-section">
+                                <div class="detail-label">Reward</div>
+                                <div class="detail-value">🎁 ${item.reward}</div>
+                            </div>
+                        ` : ''}
+                        ${!item.description && !item.giver && !item.reward ? `
+                            <div class="detail-section">
+                                <div class="detail-value" style="text-align: center; color: #888;">
+                                    No additional details available. Click "Edit" to add more information.
+                                </div>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            } else if (currentTab === 'sessions') {
+                content = `
+                    <div class="detail-header">
+                        <h2>Session ${item.number || '?'}${item.title ? ': ' + item.title : ''}</h2>
+                        ${item.date ? `<div class="subtitle">📅 ${formatDate(item.date)}</div>` : ''}
+                    </div>
+                    <div class="detail-body">
+                        <div class="detail-stats">
+                            <div class="detail-stat">
+                                <div class="detail-stat-value">#${item.number || '?'}</div>
+                                <div class="detail-stat-label">Session</div>
+                            </div>
+                        </div>
+                        ${item.summary ? `
+                            <div class="detail-section">
+                                <div class="detail-label">Session Summary</div>
+                                <div class="detail-value">${item.summary.replace(/\n/g, '<br>')}</div>
+                            </div>
+                        ` : ''}
+                        ${item.events ? `
+                            <div class="detail-section">
+                                <div class="detail-label">Key Events & Moments</div>
+                                <div class="detail-value">${item.events.replace(/\n/g, '<br>')}</div>
+                            </div>
+                        ` : ''}
+                        ${!item.summary && !item.events ? `
+                            <div class="detail-section">
+                                <div class="detail-value" style="text-align: center; color: #888;">
+                                    No session notes recorded yet. Click "Edit" to add details.
+                                </div>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            } else if (currentTab === 'npcs') {
+                const attitudeClass = (item.attitude || 'unknown').toLowerCase();
+                const attitudeIcon = attitudeIcons[item.attitude] || '❓';
+                content = `
+                    <div class="detail-header">
+                        <h2>${item.name || 'Unnamed NPC'}</h2>
+                        ${item.role ? `<div class="subtitle">${item.role}</div>` : ''}
+                        ${item.attitude ? `
+                            <div class="card-meta">
+                                <span class="detail-badge ${attitudeClass}">${attitudeIcon} ${item.attitude}</span>
+                            </div>
+                        ` : ''}
+                    </div>
+                    <div class="detail-body">
+                        ${item.location ? `
+                            <div class="detail-section">
+                                <div class="detail-label">Location</div>
+                                <div class="detail-value">📍 ${item.location}</div>
+                            </div>
+                        ` : ''}
+                        ${item.notes ? `
+                            <div class="detail-section">
+                                <div class="detail-label">Notes & Details</div>
+                                <div class="detail-value">${item.notes.replace(/\n/g, '<br>')}</div>
+                            </div>
+                        ` : ''}
+                        ${!item.location && !item.notes ? `
+                            <div class="detail-section">
+                                <div class="detail-value" style="text-align: center; color: #888;">
+                                    No additional details available. Click "Edit" to add more information.
+                                </div>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }
+            
+            content += `
+                <div class="detail-actions">
+                    <button class="detail-btn detail-btn-edit" onclick="editFromDetail(${index})">
+                        ✏️ Edit Entry
+                    </button>
+                    <button class="detail-btn detail-btn-delete" onclick="deleteFromDetail(${index})">
+                        🗑️ Delete
+                    </button>
+                </div>
+            `;
+            
+            detailContent.innerHTML = content;
+            
+            // Force reflow
+            detailModal.offsetHeight;
+            
+            // Add active class
+            detailModal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+        
+        function closeDetailModal() {
+            const detailModal = document.getElementById('detailModal');
+            detailModal.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+        
+        function editFromDetail(index) {
+            closeDetailModal();
+            const item = data[currentTab][index];
+            openModal(true, index, item);
+        }
+        
+        function deleteFromDetail(index) {
+            if (confirm('Are you sure you want to delete this entry? This action cannot be undone.')) {
+                data[currentTab].splice(index, 1);
+                saveData();
+                renderGrid();
+                updateCounts();
+                closeDetailModal();
+            }
+        }
+
+        function openModal(isEdit = false, editIndex = null, editData = null) {
+            const modal = document.getElementById('modal');
+            const modalTitle = document.getElementById('modalTitle');
+            const modalForm = document.getElementById('modalForm');
+            
+            const singularNames = {
+                characters: 'Character',
+                locations: 'Location',
+                quests: 'Quest',
+                sessions: 'Session',
+                npcs: 'NPC'
+            };
+            
+            modalTitle.textContent = isEdit ? `Edit ${singularNames[currentTab]}` : `Add ${singularNames[currentTab]}`;
+            
+            const forms = {
+                characters: `
+                    <div class="form-group">
+                        <label>Name</label>
+                        <input type="text" id="name" placeholder="Enter character name" value="${isEdit ? editData.name || '' : ''}">
+                    </div>
+                    <div class="form-group">
+                        <label>Class</label>
+                        <input type="text" id="class" placeholder="e.g., Fighter, Wizard, Rogue" value="${isEdit ? editData.class || '' : ''}">
+                    </div>
+                    <div class="form-group">
+                        <label>Level</label>
+                        <input type="number" id="level" placeholder="1-20" min="1" max="20" value="${isEdit ? editData.level || '' : ''}">
+                    </div>
+                    <div class="form-group">
+                        <label>Race</label>
+                        <input type="text" id="race" placeholder="e.g., Human, Elf, Dwarf" value="${isEdit ? editData.race || '' : ''}">
+                    </div>
+                    <div class="form-group">
+                        <label>Background</label>
+                        <textarea id="background" placeholder="Character backstory and details...">${isEdit ? editData.background || '' : ''}</textarea>
+                    </div>
+                `,
+                locations: `
+                    <div class="form-group">
+                        <label>Name</label>
+                        <input type="text" id="name" placeholder="Enter location name" value="${isEdit ? editData.name || '' : ''}">
+                    </div>
+                    <div class="form-group">
+                        <label>Type</label>
+                        <select id="type">
+                            <option ${isEdit && editData.type === 'City' ? 'selected' : ''}>City</option>
+                            <option ${isEdit && editData.type === 'Town' ? 'selected' : ''}>Town</option>
+                            <option ${isEdit && editData.type === 'Village' ? 'selected' : ''}>Village</option>
+                            <option ${isEdit && editData.type === 'District' ? 'selected' : ''}>District</option>
+                            <option ${isEdit && editData.type === 'Castle' ? 'selected' : ''}>Castle</option>
+                            <option ${isEdit && editData.type === 'Manor' ? 'selected' : ''}>Manor</option>
+                            <option ${isEdit && editData.type === 'Estate' ? 'selected' : ''}>Estate</option>
+                            <option ${isEdit && editData.type === 'Fortress' ? 'selected' : ''}>Fortress</option>
+                            <option ${isEdit && editData.type === 'Barracks' ? 'selected' : ''}>Barracks</option>
+                            <option ${isEdit && editData.type === 'Temple' ? 'selected' : ''}>Temple</option>
+                            <option ${isEdit && editData.type === 'Shrine' ? 'selected' : ''}>Shrine</option>
+                            <option ${isEdit && editData.type === 'Tavern' ? 'selected' : ''}>Tavern</option>
+                            <option ${isEdit && editData.type === 'Inn' ? 'selected' : ''}>Inn</option>
+                            <option ${isEdit && editData.type === 'Shop' ? 'selected' : ''}>Shop</option>
+                            <option ${isEdit && editData.type === 'Market' ? 'selected' : ''}>Market</option>
+                            <option ${isEdit && editData.type === 'Smithy' ? 'selected' : ''}>Smithy</option>
+                            <option ${isEdit && editData.type === 'Workshop' ? 'selected' : ''}>Workshop</option>
+                            <option ${isEdit && editData.type === 'Theatre' ? 'selected' : ''}>Theatre</option>
+                            <option ${isEdit && editData.type === 'Bathhouse' ? 'selected' : ''}>Bathhouse</option>
+                            <option ${isEdit && editData.type === 'Brothel' ? 'selected' : ''}>Brothel</option>
+                            <option ${isEdit && editData.type === 'Dungeon' ? 'selected' : ''}>Dungeon</option>
+                            <option ${isEdit && editData.type === 'Forest' ? 'selected' : ''}>Forest</option>
+                            <option ${isEdit && editData.type === 'Cave' ? 'selected' : ''}>Cave</option>
+                            <option ${isEdit && editData.type === 'Other' ? 'selected' : ''}>Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Description</label>
+                        <textarea id="description" placeholder="Describe this location...">${isEdit ? editData.description || '' : ''}</textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Notable NPCs</label>
+                        <input type="text" id="npcs" placeholder="Comma-separated names" value="${isEdit ? editData.npcs || '' : ''}">
+                    </div>
+                `,
+                quests: `
+                    <div class="form-group">
+                        <label>Quest Name</label>
+                        <input type="text" id="name" placeholder="Enter quest name" value="${isEdit ? editData.name || '' : ''}">
+                    </div>
+                    <div class="form-group">
+                        <label>Status</label>
+                        <select id="status">
+                            <option ${isEdit && editData.status === 'Not Started' ? 'selected' : ''}>Not Started</option>
+                            <option ${isEdit && editData.status === 'In Progress' ? 'selected' : ''}>In Progress</option>
+                            <option ${isEdit && editData.status === 'Completed' ? 'selected' : ''}>Completed</option>
+                            <option ${isEdit && editData.status === 'Failed' ? 'selected' : ''}>Failed</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Quest Giver</label>
+                        <input type="text" id="giver" placeholder="Who gave this quest?" value="${isEdit ? editData.giver || '' : ''}">
+                    </div>
+                    <div class="form-group">
+                        <label>Description</label>
+                        <textarea id="description" placeholder="Quest objectives and details...">${isEdit ? editData.description || '' : ''}</textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Reward</label>
+                        <input type="text" id="reward" placeholder="Gold, items, experience, etc." value="${isEdit ? editData.reward || '' : ''}">
+                    </div>
+                `,
+                sessions: `
+                    <div class="form-group">
+                        <label>Session Number</label>
+                        <input type="number" id="number" placeholder="Session #" min="1" value="${isEdit ? editData.number || '' : ''}">
+                    </div>
+                    <div class="form-group">
+                        <label>Date</label>
+                        <input type="date" id="date" value="${isEdit ? editData.date || '' : ''}">
+                    </div>
+                    <div class="form-group">
+                        <label>Title</label>
+                        <input type="text" id="title" placeholder="Session title or chapter name" value="${isEdit ? editData.title || '' : ''}">
+                    </div>
+                    <div class="form-group">
+                        <label>Summary</label>
+                        <textarea id="summary" placeholder="What happened during this session...">${isEdit ? editData.summary || '' : ''}</textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Key Events</label>
+                        <textarea id="events" placeholder="Important moments and decisions...">${isEdit ? editData.events || '' : ''}</textarea>
+                    </div>
+                `,
+                npcs: `
+                    <div class="form-group">
+                        <label>Name</label>
+                        <input type="text" id="name" placeholder="Enter NPC name" value="${isEdit ? editData.name || '' : ''}">
+                    </div>
+                    <div class="form-group">
+                        <label>Role</label>
+                        <input type="text" id="role" placeholder="e.g., Merchant, Guard Captain, Noble" value="${isEdit ? editData.role || '' : ''}">
+                    </div>
+                    <div class="form-group">
+                        <label>Location</label>
+                        <input type="text" id="location" placeholder="Where they can be found" value="${isEdit ? editData.location || '' : ''}">
+                    </div>
+                    <div class="form-group">
+                        <label>Attitude</label>
+                        <select id="attitude">
+                            <option ${isEdit && editData.attitude === 'Friendly' ? 'selected' : ''}>Friendly</option>
+                            <option ${isEdit && editData.attitude === 'Neutral' ? 'selected' : ''}>Neutral</option>
+                            <option ${isEdit && editData.attitude === 'Hostile' ? 'selected' : ''}>Hostile</option>
+                            <option ${isEdit && editData.attitude === 'Unknown' ? 'selected' : ''}>Unknown</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Notes</label>
+                        <textarea id="notes" placeholder="Additional information, personality, goals...">${isEdit ? editData.notes || '' : ''}</textarea>
+                    </div>
+                `
+            };
+            
+            modalForm.innerHTML = forms[currentTab] + `
+                <div class="button-group">
+                    <button class="btn btn-primary" onclick="saveEntry(${isEdit}, ${editIndex})">Save Entry</button>
+                    <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                </div>
+            `;
+            
+            modal.classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('modal').classList.remove('active');
+        }
+
+        function saveEntry(isEdit = false, editIndex = null) {
+            const formData = {};
+            document.querySelectorAll('#modalForm input, #modalForm textarea, #modalForm select').forEach(input => {
+                if (input.id && input.id !== '') {
+                    formData[input.id] = input.value;
+                }
+            });
+            
+            if (formData.name || formData.title || formData.number) {
+                if (isEdit && editIndex !== null) {
+                    // Update existing entry
+                    data[currentTab][editIndex] = formData;
+                } else {
+                    // Add new entry
+                    data[currentTab].push(formData);
+                }
+                saveData();
+                renderGrid();
+                updateCounts();
+                closeModal();
+            } else {
+                alert('Please fill in the required fields!');
+            }
+        }
+
+        function renderGrid() {
+            const grid = document.getElementById(currentTab + 'Grid');
+            
+            if (data[currentTab].length === 0) {
+                grid.innerHTML = `
+                    <div class="empty-state">
+                        <h3>No ${tabTitles[currentTab]}</h3>
+                        <p>Add your first ${tabTitles[currentTab].toLowerCase().slice(0, -1)} to get started</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            grid.innerHTML = data[currentTab].map((item, index) => {
+                if (currentTab === 'characters') {
+                    const preview = item.race || item.background ? 
+                        (item.race ? `Race: ${item.race}` : '') + 
+                        (item.race && item.background ? ' • ' : '') + 
+                        (item.background ? item.background.substring(0, 60) + '...' : '') 
+                        : 'Click to view details';
+                    return `
+                        <div class="card" onclick="openDetailModal(${index})">
+                            <div class="card-header">
+                                <h3>${item.name}</h3>
+                                <div class="card-meta">
+                                    <div class="meta-item">${item.class || 'Unknown Class'}</div>
+                                    <div class="meta-item">Level ${item.level || '?'}</div>
+                                </div>
+                            </div>
+                            <div class="card-preview">${preview}</div>
+                        </div>
+                    `;
+                } else if (currentTab === 'locations') {
+                    const preview = item.description ? 
+                        item.description.substring(0, 80) + (item.description.length > 80 ? '...' : '') 
+                        : 'Click to view details';
+                    const icon = typeIcons[item.type] || '📍';
+                    return `
+                        <div class="card" onclick="openDetailModal(${index})">
+                            <div class="card-header">
+                                <h3>${icon} ${item.name}</h3>
+                                <span class="tag">${item.type}</span>
+                            </div>
+                            <div class="card-preview">${preview}</div>
+                        </div>
+                    `;
+                } else if (currentTab === 'quests') {
+                    const statusClass = item.status === 'Completed' ? 'status-completed' : 
+                                      item.status === 'In Progress' ? 'status-active' : 'status-pending';
+                    const preview = item.description ? 
+                        item.description.substring(0, 80) + (item.description.length > 80 ? '...' : '') 
+                        : 'Click to view details';
+                    return `
+                        <div class="card" onclick="openDetailModal(${index})">
+                            <div class="card-header">
+                                <h3>${item.name}</h3>
+                                <span class="tag ${statusClass}">${item.status}</span>
+                            </div>
+                            <div class="card-preview">${preview}</div>
+                        </div>
+                    `;
+                } else if (currentTab === 'sessions') {
+                    const preview = item.summary ? 
+                        item.summary.substring(0, 100) + (item.summary.length > 100 ? '...' : '') 
+                        : 'Click to view details';
+                    return `
+                        <div class="card" onclick="openDetailModal(${index})">
+                            <div class="card-header">
+                                <h3>Session ${item.number}${item.title ? ': ' + item.title : ''}</h3>
+                                ${item.date ? `<div class="meta-item">${item.date}</div>` : ''}
+                            </div>
+                            <div class="card-preview">${preview}</div>
+                        </div>
+                    `;
+                } else if (currentTab === 'npcs') {
+                    const preview = item.notes ? 
+                        item.notes.substring(0, 80) + (item.notes.length > 80 ? '...' : '') 
+                        : (item.location ? `Found in ${item.location}` : 'Click to view details');
+                    return `
+                        <div class="card" onclick="openDetailModal(${index})">
+                            <div class="card-header">
+                                <h3>${item.name}</h3>
+                                ${item.role ? `<div class="card-meta"><div class="meta-item">${item.role}</div></div>` : ''}
+                            </div>
+                            ${item.attitude ? `<span class="tag" style="margin-bottom: 8px;">${item.attitude}</span>` : ''}
+                            <div class="card-preview">${preview}</div>
+                        </div>
+                    `;
+                }
+            }).join('');
+        }
+
+        // Search functionality
+        document.getElementById('searchBox').addEventListener('input', (e) => {
+            const query = e.target.value.toLowerCase().trim();
+            const cards = document.querySelectorAll(`#${currentTab}Grid .card`);
+            
+            cards.forEach((card, index) => {
+                const item = data[currentTab][index];
+                const searchText = Object.values(item).join(' ').toLowerCase();
+                card.style.display = searchText.includes(query) ? '' : 'none';
+            });
+        });
+
+        document.getElementById('modal').addEventListener('click', (e) => {
+            if (e.target.id === 'modal') {
+                closeModal();
+            }
+        });
+        
+        document.getElementById('detailModal').addEventListener('click', (e) => {
+            if (e.target.id === 'detailModal') {
+                closeDetailModal();
+            }
+        });
+        
+        // Close modals with Escape key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeModal();
+                closeDetailModal();
+            }
+        });
+
+        loadTheme();
+        renderGrid();
+        updateCounts();
+    </script>
+</body>
+</html>
